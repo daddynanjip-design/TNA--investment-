@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tableau de bord | NovaCapital</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-slate-950 text-white antialiased min-h-screen">
+
+    <!-- Barre de navigation supérieure -->
+    <nav class="border-b border-slate-800 bg-slate-900/50 backdrop-blur-md sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <a href="index.html" class="flex items-center space-x-2">
+                <div class="w-8 h-8 bg-emerald-500 rounded-lg flex items-center justify-center font-bold text-slate-950">N</div>
+                <span class="text-xl font-bold tracking-tight">Nova<span class="text-emerald-400">Capital</span></span>
+            </a>
+            <div class="flex items-center space-x-4">
+                <span id="userNameDisplay" class="text-sm text-slate-300 font-medium hidden sm:inline">Investisseur</span>
+                <button onclick="logout()" class="text-xs bg-slate-800 hover:bg-red-500/20 hover:text-red-400 text-slate-300 px-3 py-2 rounded-lg border border-slate-700 transition">
+                    Déconnexion
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Contenu principal -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <!-- En-tête & Actions rapides -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+            <div>
+                <h1 class="text-2xl font-bold">Vue d'ensemble du portefeuille</h1>
+                <p class="text-slate-400 text-sm">Plan actif : <span id="userPlanDisplay" class="text-emerald-400 font-semibold">Croissance</span></p>
+            </div>
+            <div class="flex gap-3">
+                <button onclick="openModal('deposit')" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold px-5 py-2.5 rounded-xl text-sm transition shadow-lg shadow-emerald-500/10">
+                    + Déposer des fonds
+                </button>
+                <button onclick="openModal('withdraw')" class="bg-slate-800 hover:bg-slate-700 text-white font-semibold px-5 py-2.5 rounded-xl text-sm border border-slate-700 transition">
+                    Retirer
+                </button>
+            </div>
+        </div>
+
+        <!-- Cartes de statistiques -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6">
+                <p class="text-slate-400 text-sm mb-1">Solde total du compte</p>
+                <h2 id="balanceDisplay" class="text-3xl font-extrabold text-white">1 000,00 €</h2>
+                <span class="inline-block mt-2 text-xs text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded">+12.4% rendement annuel estimé</span>
+            </div>
+
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6">
+                <p class="text-slate-400 text-sm mb-1">Gains générés (ce mois)</p>
+                <h2 id="profitDisplay" class="text-3xl font-extrabold text-emerald-400">+ 104,50 €</h2>
+                <span class="inline-block mt-2 text-xs text-slate-400">Versés automatiquement chaque lundi</span>
+            </div>
+
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6">
+                <p class="text-slate-400 text-sm mb-1">Statut du portefeuille</p>
+                <div class="flex items-center space-x-2 mt-1">
+                    <span class="w-3 h-3 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span class="text-xl font-bold">Actif & Diversifié</span>
+                </div>
+                <span class="inline-block mt-3 text-xs text-slate-400">60% Actions • 30% Obligations • 10% Liquidités</span>
+            </div>
+        </div>
+
+        <!-- Graphique et Historique -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Graphique de croissance -->
+            <div class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-2xl p-6">
+                <h3 class="font-bold text-lg mb-4">Projection de croissance (6 mois)</h3>
+                <div class="h-64">
+                    <canvas id="portfolioChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Historique des transactions -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6">
+                <h3 class="font-bold text-lg mb-4">Dernières opérations</h3>
+                <div id="transactionList" class="space-y-4">
+                    <!-- Rempli dynamiquement par JS -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Fenêtre Modale Dépôt / Retrait -->
+    <div id="actionModal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-6">
+            <h3 id="modalTitle" class="text-xl font-bold mb-2">Déposer des fonds</h3>
+            <p id="modalDesc" class="text-slate-400 text-sm mb-4">Entrez le montant à ajouter à votre capital investi.</p>
+            
+            <form id="transactionForm" class="space-y-4">
+                <div>
+                    <label class="block text-sm text-slate-300 mb-1">Montant (€)</label>
+                    <input type="number" id="amountInput" min="10" step="10" required placeholder="500"
+                        class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-emerald-500">
+                </div>
+                <div class="flex justify-end gap-3 pt-2">
+                    <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl text-slate-400 hover:text-white text-sm">Annuler</button>
+                    <button type="submit" id="modalSubmitBtn" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold px-6 py-2 rounded-xl text-sm">Confirmer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Logique JavaScript du Dashboard -->
+    <script>
+        // Récupération ou initialisation de l'utilisateur
+        let user = JSON.parse(localStorage.getItem('novaUser')) || {
+            name: "Visiteur Démo",
+            plan: "Croissance (10% - 14%)",
+            balance: 1500.00
+        };
+
+        let transactions = JSON.parse(localStorage.getItem('novaTx')) || [
+            { type: 'Dépôt initial', date: 'Aujourd\'hui', amount: user.balance, positive: true },
+            { type: 'Dividende hebdomadaire', date: 'Hier', amount: 42.50, positive: true }
+        ];
+
+        let currentAction = 'deposit';
+        let chartInstance = null;
+
+        function updateUI() {
+            document.getElementById('userNameDisplay').textContent = user.name;
+            document.getElementById('user
